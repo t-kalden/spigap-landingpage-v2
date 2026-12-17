@@ -354,6 +354,9 @@ to {
 .pillar {
   @apply pr-[14px] mr-[14px];
 }
+.hero-symbol {
+  @apply top-[140px];
+}
 }
 @media (max-width: 760px) {
 .site-header {
@@ -434,7 +437,7 @@ to {
   @apply top-[85px] right-[2%] max-w-[90px] gap-[22px] text-[6px] tracking-[.08em];
 }
 .hero-symbol {
-  @apply top-[66px];
+  @apply top-[40px];
 }
 .hero-symbol img {
   @apply w-[70px] h-[90px];
@@ -790,9 +793,23 @@ to {
 
 /* Theme-aware artwork and surfaces; keep the brand gradients intact. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-:root[data-theme="dark"] .hero,
+/* Preserve the hero artwork in dark mode */
+:root[data-theme="dark"] .hero {
+  background-color: var(--surface);
+  background-image: url('./assets/hero-background.svg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-blend-mode: soft-light;
+}
+
+/* Keep the inner-page logo band gradient */
 :root[data-theme="dark"] .editorial-logo-band {
-  background: radial-gradient(ellipse at 50% 65%, #153660 0%, var(--surface) 70%);
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #153660 0%,
+    var(--surface) 70%
+  );
 }
 :root[data-theme="dark"] .final-cta {
   background: radial-gradient(ellipse at 50% -15%, #1b3d63, var(--surface-soft) 58%, var(--surface) 100%);

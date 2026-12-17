@@ -1,0 +1,24 @@
+:root {
+  /* SPIGap landing-page concept */
+  --spi-navy-950: #061A3A;
+  --spi-navy-900: #082653;
+  --spi-blue-700: #0A54D6;
+  --spi-blue-600: #0967F2;
+  --spi-cyan-500: #10C9E8;
+  --spi-cyan-300: #79E5F4;
+  --spi-ink: #0B1F42;
+  --spi-text: #223B61;
+  --spi-muted: #7184A3;
+  --spi-line: #DDE9F7;
+  --spi-surface: #F7FBFF;
+  --spi-white: #FFFFFF;
+  --spi-gradient: linear-gradient(135deg,#0A54D6 0%,#0967F2 48%,#10C9E8 100%);
+  --spi-hero-glow: radial-gradient(circle at 50% 48%,rgba(16,201,232,.15),rgba(9,103,242,.05) 35%,transparent 68%);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 18px 55px rgba(19,65,125,.10);
+  --max-width: 1200px;
+  --font-display: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

@@ -55,12 +55,47 @@ export default function PlatformsSolutions() {
       {features.map(feature => <a key={feature.id} href={`#${feature.id}`}>{feature.number} {feature.label}</a>)}
     </div></nav>
     <div className="feature-area"><div className="site-container">
-      {features.map((feature, index) => <section className={`feature-row grid grid-cols-1 items-center gap-6 py-12 scroll-mt-5 lg:min-h-[390px] lg:grid-cols-[1.1fr_.9fr] lg:gap-20 ${index % 2 ? 'feature-row-reverse lg:grid-cols-[.9fr_1.1fr] lg:[&_.feature-visual]:-order-1' : ''}`} id={feature.id} key={feature.id} aria-labelledby={`${feature.id}-title`}>
-        <div className="feature-copy"><p className="feature-kicker">PILLAR {feature.number}</p><h2 id={`${feature.id}-title`}>{feature.title}</h2><p>{feature.description}</p>
-          <ul>{feature.bullets.map(bullet => <li key={bullet}><span aria-hidden="true">✓</span>{bullet}</li>)}</ul>
-        </div>
-        <div className="feature-visual"><img src={feature.image} alt="" loading="lazy" /></div>
-      </section>)}
+      {features.map((feature, index) => {
+  const imageFirst = index % 2 === 1;
+
+  return (
+    <section
+      key={feature.id}
+      id={feature.id}
+      aria-labelledby={`${feature.id}-title`}
+      className="grid scroll-mt-5 grid-cols-1 items-center gap-6 py-12 lg:min-h-[390px] lg:grid-cols-2 lg:gap-20"
+    >
+      <div
+        className={`feature-copy ${
+          imageFirst ? 'lg:col-start-2 lg:row-start-1' : ''
+        }`}
+      >
+        <p className="feature-kicker">PILLAR {feature.number}</p>
+
+        <h2 id={`${feature.id}-title`}>{feature.title}</h2>
+
+        <p>{feature.description}</p>
+
+        <ul>
+          {feature.bullets.map((bullet) => (
+            <li key={bullet}>
+              <span aria-hidden="true">✓</span>
+              {bullet}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div
+        className={`feature-visual ${
+          imageFirst ? 'lg:col-start-1 lg:row-start-1' : ''
+        }`}
+      >
+        <img src={feature.image} alt="" loading="lazy" />
+      </div>
+    </section>
+  );
+})}
     </div></div>
     {/* <section className="site-container editorial-workflow grid grid-cols-1 items-center gap-8 py-14 lg:grid-cols-[.85fr_1.15fr] lg:gap-16 lg:py-20"><div><p className="eyebrow">ONE CONNECTED WORKFLOW</p><h2>From signal to outcome.</h2><p>Monitor, investigate, understand, act, and verify in one continuous loop.</p></div><WorkflowPlaceholder /></section> */}
     <section className="site-container editorial-audiences"><p className="eyebrow">BUILT FOR THE ECOSYSTEM</p><h2>One clearer picture. Different perspectives.</h2><div className="editorial-audience-grid mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">{audiences.map(([title, description]) => <article key={title}><h3>{title}</h3><p>{description}</p></article>)}</div></section>

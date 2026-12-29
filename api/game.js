@@ -26,6 +26,16 @@ function readBoard(data) {
   return { board: board.map(({ tag, score }) => ({ tag, score })) };
 }
 
+// Only return source links with a committed pick.
+function workedCase({ pick, lesson, fact, source, url }) {
+  const result = { pick, lesson };
+  if (typeof fact !== "string" || !fact || fact.length > 500 ||
+      typeof source !== "string" || !source || source.length > 100 ||
+      typeof url !== "string" || !/^https:\/\/(support\.google\.com\/(admanager|displayvideo)\/answer\/|github\.com\/InteractiveAdvertisingBureau\/)[\w.?=#&/-]+$/.test(url))
+    return result;
+  return { ...result, fact, source, url };
+}
+
 function readAttempt(data, request) {
   if (!ranked(data)) return;
   const { tag, history, score, posted, hits, streak, earned, review } = data;
@@ -57,7 +67,7 @@ function readAttempt(data, request) {
     hits,
     streak,
     earned,
-    review: review.map(({ pick, lesson }) => ({ pick, lesson })),
+    review: review.map(workedCase),
   };
 }
 

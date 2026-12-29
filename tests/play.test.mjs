@@ -74,3 +74,13 @@ test('Five complete, deterministic boards with one mismatch each and distinct co
  previous=boards
  }
 });
+
+test("Waitlist keeps an organization for prize review and rejects malformed names", async t => {
+  const result = await post(t, { body: { ...fields, organization: "  Example Media  " } });
+  assert.equal(JSON.parse(result.calls[0][1].body).organization, "Example Media");
+  for (const organization of ["  ", "!" , "one\ntwo", "x".repeat(101), 5]) {
+    const r = await post(t, { body: { ...fields, organization } });
+    assert.equal(r.code, 400);
+    assert.equal(r.calls.length, 0);
+  }
+});

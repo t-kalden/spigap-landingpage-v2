@@ -75,6 +75,11 @@ const pet = (pose = "sniff") =>
   '<button id="pet" title="Pet Phantom" aria-label="Pet Phantom"><span class="pup ' +
   pose +
   '"></span></button>';
+function casePet(state, investigating = false) {
+  const answered = state.picks.length > state.round;
+  if (answered) return pet(hit(state, state.round) ? "jump" : "sniff");
+  return pet(investigating ? "sniff" : "sit");
+}
 function dialog(title, html) {
   $("details").innerHTML = '<h2 id="dialogTitle">' + title + "</h2>" + html;
   $("dialog").showModal();
@@ -198,7 +203,7 @@ function intro() {
       edition +
       "</div>" +
       '<h1 aria-label="Spot the Gap">Spot the<br><span class="word-gap">gap</span>' +
-      pet() +
+      pet(warm === 1 ? "jump" : "sniff") +
       "</h1>" +
       '<p class="sub">The buyer wants a credit. Find the mismatch before you sign off.</p>' +
       '<div class="start"><button class="cta" id="start">' +
@@ -379,7 +384,7 @@ function weeklyRound() {
       "<h1>" +
       (scenes[gap.left] || c.title) +
       '</h1><p class="sub">Which row doesn’t match?</p>' +
-      pet(end ? (hit(w, w.round) ? "jump" : "sniff") : "sit"),
+      casePet(w, hinted),
     topLine(w, I.Timer + ' <b id="clock">' + seconds(time()) + "</b>") +
       '<div class="rows">' +
       pairs(c.rows, i, hinted) +
@@ -428,12 +433,14 @@ function iqRound() {
   const blocked = q.busy || q.retryResume;
   mount(
     "quiz",
-    '<div class="kicker">Bid IQ &nbsp; / &nbsp; ' +
+    '<div class="quiz-title"><div><div class="kicker">Bid IQ &nbsp; / &nbsp; ' +
       (beat !== null ? "Beat " + beat + " points" : "Ad ops quiz") +
       "</div>" +
       "<h1>" +
       c.title +
-      '</h1><p class="sub">' +
+      "</h1></div>" +
+      casePet(q, q.busy) +
+      '</div><p class="sub">' +
       c.story +
       "</p>" +
       table(c.table),

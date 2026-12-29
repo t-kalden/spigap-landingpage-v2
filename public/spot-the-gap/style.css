@@ -359,6 +359,7 @@ h2 {
 #pet.love .pup {
   background-position: 100% 0;
 }
+#pet .jump,
 #pet.love .pup {
   animation: jump 0.66s;
 }
@@ -622,6 +623,16 @@ h2 {
 .results .cta {
   margin-top: 18px;
   width: 100%;
+}
+.quiz-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(108px, 11vw, 150px);
+  align-items: center;
+}
+.quiz-title #pet {
+  width: 100%;
+  margin: 0;
+  transform: scaleX(-1);
 }
 .quiz h1 {
   font-size: clamp(2.75rem, 4.85vw, 4.48rem);
@@ -901,6 +912,9 @@ form p,
   .playing .paper,
   .quiz .paper {
     margin-top: 30px;
+  }
+  .quiz-title {
+    grid-template-columns: minmax(0, 1fr) clamp(66px, 21vw, 100px);
   }
   .quiz h2 {
     font-size: 1.45rem;

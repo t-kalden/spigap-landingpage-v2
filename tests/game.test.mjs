@@ -262,3 +262,19 @@ test("Failures do not leak errors or falsely claim saved answers or public score
     assert.ok(!r.data.error.includes("private"));
   }
 });
+
+test("Bid IQ returns cited facts for answered cases only and omits unsafe URLs", async t => {
+  for (const url of [
+    "https://support.google.com/admanager/answer/6160380?hl=en",
+    "https://github.com/InteractiveAdvertisingBureau/openrtb2.x/blob/main/2.6.md#objectbid",
+    "https://support.google.com.evil.test/admanager/answer/1",
+    "javascript:void(0)",
+  ]) {
+    const item = { ...single.review[0], fact: "Check the window.", source: "Source", url };
+    const response = () => Response.json({ ...single, review: [{ ...item, extra: "private" }] });
+    const r = await call(t, { body: answer, response });
+    assert.equal(r.code, 200);
+    assert.deepEqual(r.data.review, url.includes("evil.test") || url.startsWith("javascript:")
+      ? single.review : [item]);
+  }
+});

@@ -40,7 +40,10 @@ export default async function waitlist(req, res) {
   }
   if (data?.website) return ok();
   if (!data || (data.action !== undefined && data.action !== "join")) return invalid();
-  const { role, priority } = data;
+  const { role, priority, organization } = data;
+  if (organization !== undefined && (typeof organization !== "string" ||
+      organization.trim().length > 100 || !/[\p{L}\p{N}]/u.test(organization) ||
+      /\p{C}/u.test(organization))) return invalid();
   const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !roles.includes(role) || !priorities.includes(priority)) return invalid();
@@ -52,7 +55,7 @@ export default async function waitlist(req, res) {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({ action: "join", email, role, priority }),
+      body: JSON.stringify({ action: "join", email, role, priority, organization: organization?.trim() }),
     });
     if (response.status === 400) return invalid();
     if (response.ok && response.headers.get("content-type")?.includes("application/json") &&

@@ -16,10 +16,11 @@
     dialog(
       "SPIGap early access",
       `
-      <p>Join the waitlist to see how SPIGap compares buyer and seller reports.</p>
+      <p>The first 15 organizations on the waitlist get one free month of SPIGap Historical. We’ll confirm eligibility by email. One offer per organization.</p>
       <form id="wait">
         <label hidden>Keep blank<input name="website" autocomplete="off" tabindex="-1"></label>
         <label>Work email<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
+        <label>Organization<input name="organization" autocomplete="organization" required maxlength="100" placeholder="Company name"></label>
         <label>Team<select required name="role">
           <option value="">Choose your team</option>
           <option>Publisher</option><option>Reseller</option><option>Agency</option><option>Other</option>
@@ -67,7 +68,7 @@
         }
       } catch {
         notice.textContent =
-          "We couldn’t confirm your signup. Check your email address and try again.";
+          "We couldn’t confirm your signup. Check your email and organization, then try again.";
         submit.disabled = false;
         submit.textContent = "Join waitlist";
       }

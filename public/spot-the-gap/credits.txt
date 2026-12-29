@@ -1,0 +1,4 @@
+Spot the Gap by SPIGap
+Typefaces: Space Grotesk, Inter and DM Mono.
+Interface icons: Lucide.
+License files: space-grotesk-license.txt, inter-license.txt, dm-mono-license.txt and lucide-license.txt.

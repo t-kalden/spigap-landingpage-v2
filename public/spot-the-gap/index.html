@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <base href="/spot-the-gap/" />
+    <title>Spot the Gap &amp; Bid IQ · SPIGap</title>
+    <meta name="theme-color" content="#f6f9ff" />
+    <meta
+      name="description"
+      content="Can you catch five adtech mismatches? Race Phantom in Spot the Gap, or try the original Bid IQ quiz."
+    />
+    <meta property="og:title" content="Spot the Gap · SPIGap" />
+    <meta
+      property="og:description"
+      content="Five adtech puzzles. One shot at a clean score. A new set every Monday."
+    />
+    <meta
+      property="og:image"
+      content="https://www.spigap.com/spot-the-gap/mark.png"
+    />
+    <link rel="icon" href="/favicon_v2.png" />
+    <link
+      rel="preload"
+      href="space.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="puzzle.js"></script>
+    <script defer src="game.js"></script>
+    <script defer src="waitlist.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="mark"></span>SPIGap</div>
+      <nav class="switch" aria-label="Choose a game">
+        <button id="weekly" aria-pressed="true">Weekly</button
+        ><button id="classic" aria-pressed="false">Bid IQ</button>
+      </nav>
+      <div class="nav">
+        <button id="sound" aria-label="Turn sound on"></button
+        ><button
+          aria-label="How to play"
+          id="help"
+          title="How to play"
+        ></button>
+      </div>
+    </header>
+    <main id="weeklyGame">
+      <div class="heading">
+        <button id="pet" aria-label="Pet Phantom" title="Pet Phantom">
+          <span class="pup"></span>
+        </button>
+        <div>
+          <h1>
+            Spot the
+            <span
+              >Gap<svg viewBox="0 0 120 14" aria-hidden="true">
+                <path
+                  d="M3 10Q55 -2 116 7"
+                  fill="none"
+                  stroke="#ffbe24"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                /></svg
+            ></span>
+          </h1>
+          <p id="instruction">Tap the pair that doesn’t match.</p>
+        </div>
+      </div>
+      <section id="card" aria-label="Weekly challenge">
+        <div id="play" hidden>
+          <div class="hud">
+            <div>
+              <label>Case</label>
+              <div class="metric" id="round"></div>
+            </div>
+            <div id="case"></div>
+            <div>
+              <label>Time</label>
+              <div id="clock" class="metric">0.0s</div>
+            </div>
+          </div>
+          <div class="board">
+            <div class="cols">
+              <strong>Buyer</strong><span></span><strong>Seller</strong>
+            </div>
+            <div id="rows"></div>
+          </div>
+          <div id="tools">
+            <div id="progress" aria-label="Progress"></div>
+            <button id="hint"></button>
+          </div>
+          <div id="roundEnd" hidden>
+            <p id="explain"></p>
+            <button class="cta" id="next">Next case</button>
+          </div>
+        </div>
+        <div id="summary"></div>
+      </section>
+      <div id="footer"><time id="date"></time><span id="flame"></span></div>
+      <button id="join" class="link">Join the SPIGap waitlist</button>
+      <div role="status" id="status" class="sr" aria-atomic="true"></div>
+    </main>
+    <section id="iq" hidden aria-label="Bid IQ">
+      <div class="legacyHead">
+        <b>Bid IQ</b><span>The original five-case quiz</span
+        ><a
+          href="https://spigap-spot-the-gap.upbeat-poppy-3850.chatgpt.site/"
+          target="_blank"
+          rel="noopener"
+          >Open full screen</a
+        >
+      </div>
+      <iframe
+        title="Bid IQ · Original Spot the Gap challenge"
+        allow="clipboard-write"
+        referrerpolicy="origin"
+      ></iframe>
+    </section>
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+      <form method="dialog">
+        <button id="close" aria-label="Close"></button>
+      </form>
+      <div id="details"></div>
+    </dialog>
+  </body>
+</html>

@@ -16,7 +16,7 @@
     dialog(
       "SPIGap early access",
       `
-      <p>Want to trace a gap in your own reports?</p>
+      <p>Join the waitlist to see how SPIGap compares buyer and seller reports.</p>
       <form id="wait">
         <label hidden>Keep blank<input name="website" autocomplete="off" tabindex="-1"></label>
         <label>Work email<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
@@ -58,6 +58,8 @@
         if (!r.ok || !(await r.json()).ok) throw Error("Request failed");
         save("spot.joined", true);
         update();
+        if ($("walkthrough"))
+          $("walkthrough").textContent = "You’re on the waitlist";
         if (form.isConnected && $("dialog").open) {
           $("details").innerHTML =
             '<h2 id="dialogTitle">You’re on the list</h2><p>We’ll email you about early access to SPIGap.</p>';

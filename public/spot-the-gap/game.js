@@ -212,6 +212,7 @@ function intro() {
       "<span>" +
       I.Timer +
       " 5 timed cases</span></div>" +
+      Offers.link() +
       (query.has("week") && query.get("week") !== week
         ? '<p class="expiry">That race ended. This week’s puzzle is ready.</p>'
         : ""),
@@ -228,6 +229,7 @@ function intro() {
         : "<p>Tap a row to try it.</p>") +
       "</div>",
   );
+  $("offers").onclick = Offers.show;
   if (after)
     $("clear").onclick = () => {
       warm = null;
@@ -237,6 +239,7 @@ function intro() {
     if (Puzzle.weekOf(new Date()) !== week) return location.reload();
     pop(470);
     w.started = Date.now();
+    Offers.start(w);
     storeRun();
     render(true);
   };
@@ -290,6 +293,7 @@ function pickAnswer(i) {
   w.elapsed = duration();
   w.started = null;
   w.picks.push(i);
+  if (!practice) Offers.record(w, "answer", i);
   storeRun();
   pop(hit(w, w.round) ? 670 : 200);
   render();
@@ -310,6 +314,17 @@ document.addEventListener("keydown", (e) => {
   )
     pickAnswer(Number(e.key) - 1);
 });
+function funFact({fact, source, url}) {
+  if (!fact || !source || !url) return "";
+  const link = document.createElement("a");
+  link.href = url;
+  if (link.protocol !== "https:") return "";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = source + " ↗";
+  return '<aside class="fact"><strong>Did you know?</strong> ' +
+    escapeText(fact) + " " + link.outerHTML + "</aside>";
+}
 function feedback(s, lesson) {
   const correct = hit(s, s.round);
   const msg =
@@ -328,6 +343,7 @@ function feedback(s, lesson) {
     "</strong> " +
     lesson +
     "</p>" +
+    (s === q ? funFact(s.review[s.round]) : "") +
     '<button class="cta" id="next">' +
     (s.round === 4 ? "See results" : "Next case") +
     "</button></div>"
@@ -342,6 +358,7 @@ function advance() {
     s.round++;
     if (!iq) {
       s.started = Date.now();
+      if (!practice) Offers.record(s, "next");
       storeRun();
     }
   }
@@ -403,6 +420,7 @@ function weeklyRound() {
     $("hint").onclick = () => {
       if (w.hints.includes(w.round)) return;
       w.hints.push(w.round);
+      if (!practice) Offers.record(w, "hint");
       storeRun();
       weeklyRound();
       announce("Removed a matching row. Added three seconds.");
@@ -541,13 +559,13 @@ function result(s) {
           '</button><p role="alert" class="small negative">' +
           (q.error || "") +
           "</p></div>"
-        : "") +
+        : practiceRun ? "" : '<div class="submitScore" id="entry"></div>') +
       "</div>" +
       '<div class="handoff"><h2>How would SPIGap catch it?</h2><p>See how SPIGap lines up buyer and seller reports by deal and shows where the numbers split.</p><button id="walkthrough" class="link">' +
       (read("spot.joined")
         ? "You’re on the waitlist"
         : "Join the waitlist for a walkthrough") +
-      "</button></div>",
+      "</button>" + Offers.link() + "</div>",
     '<div class="paperhead"><span>Score sheet</span><span>' +
       (iq ? "Bid IQ" : practiceRun ? "Practice" : "First try") +
       "</span></div>" +
@@ -578,6 +596,8 @@ function result(s) {
       (iq ? "Spot the Gap" : "Bid IQ") +
       "</button></div>",
   );
+  $("offers").onclick = Offers.show;
+  if ($("entry")) Offers.entry(w);
   $("walkthrough").onclick = () => $("join").click();
   if (iq) {
     $("post").onclick = () =>
@@ -602,6 +622,7 @@ function result(s) {
               "</b></p><p>" +
               (iq ? escapeText(q.review[i].lesson) : gap.reason) +
               "</p>" +
+              (iq ? funFact(q.review[i]) : "") +
               (!hit(s, i)
                 ? "<p>You chose " +
                   (iq
@@ -618,7 +639,7 @@ function result(s) {
     );
   $("share").onclick = async () => {
     if (practiceRun) {
-      w = read(key) || first;
+      w = first || read(key);
       practice = false;
       render(true);
       return;
@@ -728,6 +749,13 @@ $("classic").onclick = () => switchMode(true);
 resetSound();
 render();
 resumeIfNeeded();
+Offers.resume(w);
+if (query.get("offer") === "historical" && !w.started) {
+  Offers.show();
+  const clean = new URL(location.href);
+  clean.searchParams.delete("offer");
+  history.replaceState(null, "", clean);
+}
 function checkWeek() {
   if (
     !iq &&

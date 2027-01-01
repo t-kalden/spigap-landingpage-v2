@@ -3,6 +3,10 @@ import test from "node:test";
 import game from "../api/game.js";
 
 const id = "fe71fc2a-a23e-48d0-82ef-c1ccc9dc8393";
+const post = {
+  action: "post", id, name: "TurboPanda-0303", email: "pat@example.test",
+  ownerKey: "4461bb92-28b2-4919-a357-bd03a7b01633",
+};
 const start = { action: "start", id };
 const answer = { action: "answer", id, index: 0, pick: 2 };
 const empty = {
@@ -136,7 +140,7 @@ test("Only validated actions go to the original server, which decides answers an
     [start, empty],
     [answer, single],
     [{ action: "resume", id }, single],
-    [{ action: "post", id }, posted],
+    [post, posted],
   ]) {
     const payload = {
       ...request,
@@ -230,7 +234,7 @@ test("Failures do not leak errors or falsely claim saved answers or public score
     [{ body: answer }, 503],
     [
       {
-        body: { action: "post", id },
+        body: post,
         response: () => Response.json({ ...posted, posted: false }),
       },
       503,
@@ -277,4 +281,24 @@ test("Bid IQ returns cited facts for answered cases only and omits unsafe URLs",
     assert.deepEqual(r.data.review, url.includes("evil.test") || url.startsWith("javascript:")
       ? single.review : [item]);
   }
+});
+
+test("Leaderboard requires a private email, valid unique name and separate ownership key", async t => {
+  for (const patch of [
+    {email: undefined}, {email: "a@b"}, {email: "foo\n@domain.test"},
+    {name: ""}, {name:"ab"}, {name:"pat@example.test"}, {name:"a".repeat(25)},
+    {ownerKey: undefined}, {ownerKey:id}, {ownerKey:"bad"}
+  ]) {
+    const r = await call(t,{body:{...post,...patch}});
+    assert.equal(r.code,400);
+    assert.equal(r.calls.length,0);
+  }
+  const body = {...post, email:" PAT@Example.test ", name:" TurboPanda-0303 ", score:8};
+  const ok = await call(t,{body,response:()=>Response.json({...posted,email:post.email,ownerKey:post.ownerKey})});
+  assert.deepEqual(JSON.parse(ok.calls[0][1].body),post);
+  assert.deepEqual(ok.data,posted);
+  const conflict = await call(t,{body,response:()=>Response.json({error:post.email},{status:409})});
+  assert.equal(conflict.code,409);
+  assert.deepEqual(conflict.data,{error:"That name is taken. Try another."});
+  assert.equal((await call(t,{body,response:()=>Response.json({...posted,tag:"Other"})})).code,503);
 });

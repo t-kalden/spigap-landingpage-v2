@@ -452,7 +452,7 @@ function iqRound() {
   mount(
     "quiz",
     '<div class="quiz-title"><div><div class="kicker">Bid IQ &nbsp; / &nbsp; ' +
-      (beat !== null ? "Beat " + beat + " points" : "Ad ops quiz") +
+      (beat === 600 ? "Match 600 points" : beat !== null ? "Beat " + beat + " points" : "Ad ops quiz") +
       "</div>" +
       "<h1>" +
       c.title +

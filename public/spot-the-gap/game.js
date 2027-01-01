@@ -130,7 +130,7 @@ $("help").onclick = () =>
   dialog(
     iq ? "How to play Bid IQ" : "How to play",
     iq
-      ? "<p>Use each report to answer one question. Choose an answer or press 1, 2 or 3.</p><p>You earn 100 points for a correct call, plus 10 for each previous answer in the same streak. Five straight gets you 600.</p><p>After the fifth question, you can post your score under a randomly assigned name. Only the top ten scores appear on the leaderboard.</p>"
+      ? "<p>Use each report to answer one question. Choose an answer or press 1, 2 or 3.</p><p>You earn 100 points for a correct call, plus 10 for each previous answer in the same streak. Five straight gets you 600.</p><p>After the fifth question, choose a unique public name and enter a private email if you want to post your score. The leaderboard shows the top ten players by best score.</p>"
       : "<p>Read across each row. Three pairs mean the same thing. Pick the odd one out or press its number key.</p><p>You can try the warm-up first. The clock starts when you play the five weekly cases. It stops while you read each answer.</p><p>A miss adds 5 seconds. A hint rules out one row and adds 3. Only your first result counts on this browser.</p><p>New fictional cases arrive every Monday at midnight in New York.</p>",
   );
 function escapeText(text) {
@@ -549,8 +549,7 @@ function result(s) {
       pet("star") +
       (iq
         ? '<div class="submitScore"><p class="small">' +
-          (q.posted ? "Posted as " : "Public name ") +
-          escapeText(q.tag) +
+          (q.posted ? "Posted as " + escapeText(q.tag) : "Bid IQ leaderboard") +
           '</p><button id="post" class="cta" ' +
           (q.busy ? "disabled" : "") +
           ">" +
@@ -597,11 +596,11 @@ function result(s) {
       "</button></div>",
   );
   $("offers").onclick = Offers.show;
+  if (!practiceRun) ChallengeShare.attach($("share"), { iq, total, week });
   if ($("entry")) Offers.entry(w);
   $("walkthrough").onclick = () => $("join").click();
   if (iq) {
-    $("post").onclick = () =>
-      q.posted ? showBoard() : runQuizAction("post", () => BidIQ.post(q));
+    $("post").onclick = q.posted ? showBoard : openScoreForm;
     $("again").disabled = q.busy;
   }
   $("game")

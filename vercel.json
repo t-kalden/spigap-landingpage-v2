@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/play/challenge",
+      "destination": "/api/share"
+    },
+    {
       "source": "/play",
       "destination": "/spot-the-gap/index.html"
     },

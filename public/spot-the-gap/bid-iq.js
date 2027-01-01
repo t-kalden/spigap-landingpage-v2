@@ -1,8 +1,19 @@
 "use strict";
-// Keep the public quiz on the original leaderboard. Store only the attempt
-// identifier and reading position. The server decides every answer and score.
+// Keep contact details out of saved progress, challenge links and public results.
 const BidIQ = (() => {
   const storageKey = "spot.bid-iq.v1";
+  const ownerStorageKey = "spot.bid-iq.owner.v1";
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  function deviceKey() {
+    const existing = read(ownerStorageKey);
+    if (typeof existing === "string" && uuid.test(existing)) return existing;
+    const key = crypto.randomUUID();
+    save(ownerStorageKey, key);
+    // Never claim a name the player cannot reuse because storage is blocked.
+    if (read(ownerStorageKey) !== key)
+      throw Object.assign(new Error("Storage unavailable"), { storageBlocked: true });
+    return key;
+  }
   async function request(action) {
     const response = await fetch("/api/game", {
       method: action ? "POST" : "GET",
@@ -77,9 +88,20 @@ const BidIQ = (() => {
     });
     update(attempt, data);
   }
-  async function post(attempt) {
-    if (!attempt.done || !attempt.id || attempt.posted) return;
-    const data = await request({ action: "post", id: attempt.id });
+  async function post(attempt, publicName, address) {
+    if (!attempt.done || !attempt.id || attempt.posted)
+      throw new Error("Finish the game before posting.");
+    const name = publicName.trim();
+    const email = address.trim().toLowerCase();
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{2,23}$/.test(name))
+      throw Object.assign(new Error("Invalid name"), { field: "publicName" });
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      throw Object.assign(new Error("Invalid email"), { field: "email" });
+    const data = await request({
+      action: "post", id: attempt.id, name, email, ownerKey: deviceKey(),
+    });
+    if (data.posted !== true || data.tag?.toLowerCase() !== name.toLowerCase())
+      throw new Error("Could not confirm the public name.");
     update(attempt, data, attempt);
   }
   return {
@@ -93,10 +115,80 @@ const BidIQ = (() => {
   };
 })();
 
+function openScoreForm() {
+  const attempt = q;
+  if (attempt.busy || !attempt.done || attempt.posted) return;
+  dialog("Post your score", `
+    <p><strong>${attempt.score} / 600 pts</strong> · Bid IQ</p>
+    <form id="bid-score" method="dialog">
+      <label>Public name
+        <input name="publicName" required maxlength="24" autocomplete="off"
+          aria-describedby="bid-name-help" autocapitalize="none" spellcheck="false" placeholder="DealDetective">
+      </label>
+      <p id="bid-name-help">Use 3 to 24 letters, numbers, underscores or hyphens. Start with a letter or number.</p>
+      <label>Email
+        <input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com">
+      </label>
+      <p>We link your score to your private email. Only your name and best score appear on the board. Use this browser and the same email to play under this name again.</p>
+      <p>Joining the waitlist is separate.</p>
+      <div role="alert" class="negative"></div>
+      <button type="submit" class="cta">Post to leaderboard</button>
+    </form>`);
+  const form = $("bid-score");
+  const { publicName, email } = form.elements;
+  const notice = form.querySelector('[role="alert"]');
+  const button = form.querySelector("button");
+  const modal = $("dialog");
+  publicName.focus();
+  modal.addEventListener("close", () => form.reset(), { once: true });
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (attempt !== q || attempt.busy || attempt.posted) return;
+    attempt.busy = true;
+    attempt.pending = button.textContent = "Posting…";
+    button.disabled = publicName.readOnly = email.readOnly = true;
+    notice.textContent = "";
+    render();
+    try {
+      await BidIQ.post(attempt, publicName.value, email.value);
+    } catch (error) {
+      if (error.status === 409 || error.field === "publicName") {
+        notice.textContent = error.status === 409
+          ? "That name is taken. Try another."
+          : "Choose a public name that follows the rules above.";
+        publicName.focus();
+        publicName.select();
+      } else if (error.field === "email" || error.status === 400) {
+        notice.textContent = "Check your public name and email address.";
+        email.focus();
+      } else {
+        notice.textContent = error.storageBlocked
+          ? "Allow site storage to reserve your name in this browser."
+          : error.status === 404
+            ? "This game expired. Play again to post a new score."
+            : "Couldn’t confirm your score. Please try again.";
+      }
+    } finally {
+      attempt.busy = false;
+      attempt.pending = "";
+      button.disabled = publicName.readOnly = email.readOnly = false;
+      button.textContent = "Post to leaderboard";
+      if (iq && attempt === q) {
+        render();
+        if (attempt.posted && form.isConnected && modal.open) {
+          form.reset();
+          showBoard();
+          $("close").focus();
+        }
+      }
+    }
+  };
+}
+
 async function showBoard() {
   dialog(
     "Bid IQ leaderboard",
-    '<p id="standings" role="status">Loading scores…</p>',
+    '<p class="small">Top 10 players by best score.</p><div id="standings" role="status">Loading scores…</div>',
   );
   const area = $("standings");
   try {
@@ -115,7 +207,7 @@ async function showBoard() {
       const score = document.createElement("b");
       who.textContent = i + 1 + ". " + row.tag;
       score.textContent = row.score + " pts";
-      if (q.posted && row.tag === q.tag) {
+      if (q.posted && row.tag.toLowerCase() === q.tag.toLowerCase()) {
         who.append(" (you)");
         li.className = "positive";
       }
@@ -123,7 +215,7 @@ async function showBoard() {
       list.append(li);
     });
     area.append(list);
-    if (q.posted && !board.some((row) => row.tag === q.tag))
+    if (q.posted && !board.some((row) => row.tag.toLowerCase() === q.tag.toLowerCase()))
       area.append("Score posted. Only the top ten appear here.");
   } catch {
     area.textContent = "Scores are unavailable right now. ";
@@ -150,7 +242,6 @@ async function runQuizAction(kind, operation) {
   const actionNames = {
     answer: "Checking answer…",
     resume: "Resuming…",
-    post: "Posting…",
   };
   q.pending = actionNames[kind];
   render();
@@ -176,7 +267,6 @@ async function runQuizAction(kind, operation) {
     if (iq) {
       render();
       if (q.error) announce(q.error);
-      else if (kind === "post" && !$("dialog").open) showBoard();
       else if (kind === "answer" && $("next")) {
         if (!$("dialog").open) $("next").focus({ preventScroll: true });
         announce($("feedback").textContent);

@@ -1,0 +1,25 @@
+.results #share-linkedin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #0a66c2;
+  text-decoration: none;
+  text-align: center;
+  padding-inline: 12px;
+}
+.results #share-linkedin:hover {
+  background: #004182;
+}
+.results #share-linkedin + #share {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--light);
+  color: var(--ink);
+  background: white;
+  font-size: 1rem;
+}
+.results #share-linkedin + #share:hover {
+  background: #eff4ff;
+}

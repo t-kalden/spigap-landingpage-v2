@@ -1153,6 +1153,20 @@ form p,
 .finish .submitScore {
   width: 100%;
 }
+.rankings li span,
+.finish .submitScore {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bid-score p {
+  margin-top: 8px;
+}
+#bid-score .negative:not(:empty) {
+  margin-top: 12px;
+}
+#bid-score .cta {
+  width: 100%;
+}
 .finish .small {
   margin: 0;
 }

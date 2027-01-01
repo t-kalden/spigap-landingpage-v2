@@ -16,7 +16,18 @@ function readAction(data) {
   if (typeof id !== "string" || !uuid.test(id)) return;
   if (action === "answer" && integer(index, 4) && integer(pick, 2))
     return { action, id, index, pick };
-  if (["start", "resume", "post"].includes(action)) return { action, id };
+  if (["start", "resume"].includes(action)) return { action, id };
+  if (action === "post") {
+    if (typeof data.name !== "string" || typeof data.email !== "string" ||
+        typeof data.ownerKey !== "string") return;
+    const name = data.name.trim();
+    const email = data.email.trim().toLowerCase();
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$/.test(name) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+        !uuid.test(data.ownerKey) || data.ownerKey[14] !== "4" ||
+        !/[89ab]/.test(data.ownerKey[19]) || data.ownerKey === id) return;
+    return { action, id, name, email, ownerKey: data.ownerKey };
+  }
 }
 
 function readBoard(data) {
@@ -44,7 +55,7 @@ function readAttempt(data, request) {
     !/^[0-2]{0,5}$/.test(history) ||
     typeof posted !== "boolean" ||
     (posted && history.length !== 5) ||
-    (request.action === "post" && !posted) ||
+    (request.action === "post" && (!posted || tag.toLowerCase() !== request.name.toLowerCase())) ||
     (request.action === "answer" && history.length <= request.index) ||
     !integer(hits, history.length) ||
     !integer(streak, hits) ||
@@ -127,6 +138,8 @@ export default async function game(req, res) {
         .toLowerCase() === "application/json"
     ) {
       if (request && response.status === 400) return invalid();
+      if (request?.action === "post" && response.status === 409)
+        return fail(409, "That name is taken. Try another.");
       if (request && response.status === 404)
         return fail(404, "Game not found. Start a new game.");
       if (response.ok) {
